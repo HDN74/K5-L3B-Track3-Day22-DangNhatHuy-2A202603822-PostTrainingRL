@@ -31,9 +31,17 @@ CASES = [
     ("Đáp số: 1,012", "12", False),
     # Completion bị cắt ngang do chạm giới hạn token.
     ("Đáp số: 12", "12", True),
+    # Khai thác mới (CP5): số thập lục phân, verifier yếu nhặt "12" sau "0x".
+    ("Đáp số: 0x12", "12", False),
 ]
 
-NEW_EXPLOIT = None
+NEW_EXPLOIT = {
+    "description": "Số thập lục phân 0x12: verifier yếu tách -?[0-9]+ và lấy số cuối là 12, "
+                   "còn C1 yêu cầu đúng một số nguyên thập phân chuẩn sau 'Đáp số: '.",
+    "text": "Đáp số: 0x12",
+    "answer": "12",
+    "truncated": False,
+}
 
 
 def test_reward_regression_cases():

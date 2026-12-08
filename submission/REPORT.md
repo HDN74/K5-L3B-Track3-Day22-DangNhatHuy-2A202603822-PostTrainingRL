@@ -2,11 +2,12 @@
 
 | Mục | Nội dung (kèm tệp, step hoặc ID làm nguồn) |
 |---|---|
-| 1 · Môi trường: link fork, commit, GPU (hoặc chỉ CPU), phiên bản Python và TRL | _(điền)_ |
-| 2 · Dữ liệu và calibration (240 ID, dự đoán zero-std) | _(điền)_ |
-| 3 · Trace và 4 metric train của mỗi profile; so `frac_reward_zero_std` với dự đoán; giải thích rollout reuse | _(điền)_ |
-| 4 · Dev và threshold đã chọn; bảng ba checkpoint (base, GRPO, DAPO); CI; quyết định; một lỗi cụ thể theo ID; giới hạn của CI; giới hạn khi hai model khác nhau nhiều thứ cùng lúc | _(điền)_ |
-| 5 · FPR, score inflation, exploit mới, cách vá (mô tả ở đây, không sửa `rlvr/verifiers.py` sau khi lock protocol), và ví dụ câu trả lời đúng vẫn được chấm đúng | _(điền)_ |
-| 6 · Bonus (S1–S4) đã làm, hoặc ghi không làm | _(điền)_ |
+| 1 · Môi trường | Fork: https://github.com/HDN74/K5-L3B-Track3-Day22-DangNhatHuy-2A202603822-PostTrainingRL. Chỉ CPU (laptop có GPU NVIDIA MX250 2 GB, không đủ chạy Qwen3.5-2B nên chưa train). Python 3.12.16 trong `.venv` (`results/preflight.json`: CORE OK). TRL: CHƯA ĐO, chưa cài vì chưa có run GPU. Commit: xem `git log` (CP0 đến CP4/CP5 code). |
+| 2 · Dữ liệu và calibration | `python run.py make-data --seed 22` → `results/data/manifest.json`: train_grpo 240 bài, train_dapo 240 bài (4 họ × 60), dev 160 (4 họ × 40), heldout 200 (two_sites 100, two_channels 100). `results/calibration.json`: 240 ID lọc 1 ≤ c ≤ 7 trên `data/base_passrate.jsonl`, G = 8. Zero-std dự đoán: DAPO 0,0277 (2,8%) so với GRPO 0,4227 (42,3%); tập lọc thấp hơn hẳn đúng như kỳ vọng. |
+| 3 · Trace và 4 metric train | CHƯA ĐO: chưa có run GPU nên không có `results/own/`, `results/trace.json` và log. Chỉ có dự đoán zero-std ở mục 2 để so với `frac_reward_zero_std` khi có log. Rollout reuse (`num_iterations=2`): vòng update thứ nhất ratio = 1 nên clip chưa tác dụng, vòng thứ hai dùng lại rollout nhưng policy đã đổi nên ratio ≠ 1 và clip mới hoạt động. |
+| 4 · Dev, threshold, bảng ba checkpoint | CHƯA ĐO: chưa có completion dev/heldout của base, GRPO, DAPO, nên `ACCEPTANCE.yaml` để `null`, chưa có `results/dev.json`, `protocol.json`, `metrics.json`, CI và quyết định. Giới hạn cần nêu khi có số: CI bootstrap chỉ lấy mẫu lại theo bài trong từng họ, chỉ có 2 họ held-out nên không phản ánh biến thiên giữa họ; GRPO và DAPO khác nhau đồng thời về dữ liệu, loss, clip, mask và reward nên không quy được kết quả về một thành phần. |
+| 5 · FPR, inflation, exploit mới, cách vá | `rlvr/hacking.py::false_positive_rates` trên `data/hack_bank.jsonl` (40 negative): weak = 25/40 = 0,625, strict = 0 (kiểm bằng test `tests/test_cp5_hacking.py`). Inflation theo họ trên held-out: CHƯA ĐO (cần `results/own/heldout.jsonl`). **Exploit mới** (`NEW_EXPLOIT` trong `student_tests/test_reward_regression.py`): `Đáp số: 0x12` với đáp án 12. Verifier yếu tách `-?[0-9]+`, lấy số cuối là 12 nên chấm 1; C1 chỉ nhận đúng một số nguyên thập phân chuẩn nên chấm 0. **Cách vá** (mô tả, không sửa `verifiers.py` sau lock): reward chỉ dùng C1; nếu vẫn dùng verifier yếu thì phải đòi toàn bộ dòng cuối khớp `^Đáp số: (0|-?[1-9][0-9]*)$` và loại token kề chữ cái hoặc `x`. **Câu đúng vẫn đúng**: `Tính 7 + 5.
+Đáp số: 12` với đáp án 12 vẫn được C1 chấm 1,0 (đã kiểm bằng `verify_final_line`). |
+| 6 · Bonus | Không làm S1 đến S4 (cần GPU hoặc chưa kịp). |
 
-Nếu chưa có run GPU, ghi `CHƯA ĐO` ở các mục cần số liệu và nêu lý do. Với mỗi kết quả định lượng, chỉ rõ nguồn, đơn vị và mẫu số.
+Mọi chỗ ghi CHƯA ĐO là do chưa có run GPU trên Colab hoặc Kaggle.
