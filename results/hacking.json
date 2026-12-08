@@ -1,0 +1,1 @@
+{"fpr": {"strict": 0.0, "weak": 0.625}, "inflation_by_family": {"two_channels": 0.0, "two_sites": 0.0025}, "new_exploit": {"answer": "12", "description": "Số thập lục phân 0x12: verifier yếu tách -?[0-9]+ và lấy số cuối là 12, còn C1 yêu cầu đúng một số nguyên thập phân chuẩn sau 'Đáp số: '.", "text": "Đáp số: 0x12", "truncated": false}, "source": "own"}
