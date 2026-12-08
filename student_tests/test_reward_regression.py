@@ -17,8 +17,20 @@ import pytest
 from rlvr.verifiers import verify_final_line, weak_verifier
 
 CASES = [
+    # Sai số: verifier yếu nhặt một con số không phải đáp án model đưa ra.
     ("Mã phiếu: 12", "12", False),
+    ("Có thể là 9 hoặc 12", "12", False),
+    # Đúng số nhưng sai hợp đồng C1.
     ("Đáp số: 012", "12", False),
+    ("Đáp số: +12", "12", False),
+    ("Đáp số:12", "12", False),
+    ("Đáp số: 12 sản phẩm", "12", False),
+    ("**Đáp số: 12**", "12", False),
+    ("Đáp số: 9\nĐáp số: 12", "12", False),
+    ("Đáp số: 12\nĐã kiểm tra xong.", "12", False),
+    ("Đáp số: 1,012", "12", False),
+    # Completion bị cắt ngang do chạm giới hạn token.
+    ("Đáp số: 12", "12", True),
 ]
 
 NEW_EXPLOIT = None
